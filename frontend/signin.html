@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- =========================
+         META INFORMATION
+    ========================== -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In - SafeRoad AI</title>
+
+    <!-- Favicon -->
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+
+    <!-- Font Awesome icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Global design system styles -->
+    <link rel="stylesheet" href="css/design-system.css" />
+
+    <!-- Authentication page styles -->
+    <link rel="stylesheet" href="css/auth-unified.css" />
+  </head>
+
+  <body>
+    <!-- =========================
+         AUTH PAGE WRAPPER
+    ========================== -->
+    <div class="auth-container">
+      <div class="auth-card">
+
+        <!-- Header section -->
+        <div class="auth-header">
+          <h1>SafeRoad AI</h1>
+          <p>Sign In to Your Account</p>
+        </div>
+
+        <!-- =========================
+             SIGN IN FORM
+        ========================== -->
+        <form class="auth-form" id="signinForm">
+
+          <!-- Error message container (hidden by default) -->
+          <div id="errorContainer" class="error-message"></div>
+
+          <!-- Email input -->
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            required
+            autocomplete="email"
+          />
+
+          <!-- Password input -->
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+            autocomplete="current-password"
+          />
+
+          <!-- Role selection -->
+          <label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="user">Regular User</option>
+            <option value="worker">Worker</option>
+          </select>
+
+          <!-- Worker ID field (visible only for worker role) -->
+          <div id="workerIdGroup" style="display: none">
+            <label for="workerId">
+              Worker ID <span style="color: var(--danger)">*</span>
+            </label>
+            <input
+              type="text"
+              id="workerId"
+              name="workerId"
+              placeholder="Enter your worker ID"
+              autocomplete="off"
+            />
+            <small class="text-muted">
+              Required for worker access
+            </small>
+          </div>
+
+          <!-- Submit button -->
+          <button type="submit" class="btn-primary">
+            Sign In
+          </button>
+        </form>
+
+        <!-- Footer -->
+        <div class="auth-footer">
+          <p>
+            Don't have an account?
+            <a href="signup.html">Sign up</a>
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================== -->
+
+    <!-- API helper functions -->
+    <script src="js/api.js"></script>
+
+    <script>
+      /* =========================
+         REDIRECT USER BASED ON ROLE
+      ========================== */
+      function redirectToDashboard() {
+        const user = getCurrentUser();
+
+        if (user) {
+          // Redirect according to user role
+          if (user.role === "user") {
+            window.location.href = "dashboardUser.html";
+          } else {
+            window.location.href = "dashboard.html";
+          }
+        } else {
+          // Fallback if user is not authenticated
+          window.location.href = "signin.html";
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("signinForm");
+        const errorContainer = document.getElementById("errorContainer");
+
+        const roleSelect = document.getElementById("role");
+        const workerIdGroup = document.getElementById("workerIdGroup");
+        const workerIdInput = document.getElementById("workerId");
+
+        /* =========================
+           HANDLE ROLE CHANGE
+        ========================== */
+        if (roleSelect && workerIdGroup) {
+          roleSelect.addEventListener("change", function () {
+            if (this.value === "worker") {
+              // Show worker ID input and make it required
+              workerIdGroup.style.display = "block";
+              workerIdInput.setAttribute("required", "required");
+            } else {
+              // Hide worker ID input and reset value
+              workerIdGroup.style.display = "none";
+              workerIdInput.removeAttribute("required");
+              workerIdInput.value = "";
+            }
+          });
+        }
+
+        /* =========================
+           FORM SUBMISSION
+        ========================== */
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          // Hide previous errors
+          errorContainer.classList.remove("show");
+
+          // Get form values
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          const role = document.getElementById("role").value;
+
+          // Validate worker ID if role is worker
+          if (role === "worker") {
+            const workerId = document.getElementById("workerId").value;
+            if (!workerId) {
+              errorContainer.textContent =
+                "Worker ID is required for worker access.";
+              errorContainer.classList.add("show");
+              return;
+            }
+          }
+
+          try {
+            /* =========================
+               LOGIN API REQUEST
+            ========================== */
+            const response = await fetch("/api/auth/login", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              credentials: "include",
+              body: JSON.stringify({ email, password }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+              // Save JWT token
+              if (data.token) {
+                localStorage.setItem("token", data.token);
+              }
+
+              /* =========================
+                 FETCH LOGGED-IN USER DATA
+              ========================== */
+              try {
+                const userResponse = await fetch("/api/auth/me", {
+                  headers: {
+                    Authorization: `Bearer ${data.token}`,
+                  },
+                  credentials: "include",
+                });
+
+                const userData = await userResponse.json();
+                if (userData.success && userData.data) {
+                  localStorage.setItem(
+                    "user",
+                    JSON.stringify(userData.data)
+                  );
+                }
+              } catch (err) {
+                console.error("Failed to fetch user data:", err);
+              }
+
+              // Redirect after successful login
+              redirectToDashboard();
+            } else {
+              // Display backend error message
+              errorContainer.textContent =
+                data.error ||
+                data.message ||
+                "Login failed. Please check your credentials.";
+              errorContainer.classList.add("show");
+            }
+          } catch (error) {
+            // Network or unexpected error
+            console.error("Error:", error);
+            errorContainer.textContent =
+              "An error occurred. Please try again.";
+            errorContainer.classList.add("show");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

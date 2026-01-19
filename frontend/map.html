@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Meta tags bazë -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Titulli i faqes -->
+    <title>Map View - SafeRoad AI</title>
+
+    <!-- Leaflet CSS për hartën -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
+    />
+
+    <!-- Font Awesome për ikona -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- CSS i projektit -->
+    <link rel="stylesheet" href="css/design-system.css" />
+    <link rel="stylesheet" href="css/app-layout.css" />
+    <link rel="stylesheet" href="css/content-unified.css" />
+  </head>
+
+  <body>
+    <!-- Wrapper kryesor i aplikacionit -->
+    <div class="app">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">
+          <i class="fas fa-map"></i> SafeRoad AI
+        </div>
+
+        <!-- Navigimi -->
+        <nav class="nav">
+          <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+          <a href="map.html" class="active"><i class="fas fa-map"></i> Map</a>
+          <a href="incidents.html">
+            <i class="fas fa-exclamation-circle"></i> Incidents
+          </a>
+          <a href="units.html"><i class="fas fa-truck"></i> Units</a>
+          <a href="notifications.html">
+            <i class="fas fa-bell"></i> Notifications
+          </a>
+          <a href="settingssaferoad.html">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+        </nav>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main">
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+          <h1>Map View</h1>
+
+          <div class="topbar-right">
+            <!-- Butoni i njoftimeve -->
+            <button class="icon-btn" aria-label="Notifications">
+              <i class="fas fa-bell"></i>
+              <span class="notification-badge">3</span>
+            </button>
+
+            <!-- Profili i përdoruesit -->
+            <div class="icon-wrapper">
+              <i class="fas fa-user-circle"></i>
+              <div class="dropdown-menu" id="profileDropdown">
+                <div class="dropdown-title">Account</div>
+                <a href="#">Settings</a>
+                <a href="#" data-logout>Log Out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION KRYESOR -->
+        <div class="section">
+          <div class="top">
+
+            <!-- KOLONA MAJTË (FILTERAT + LISTA) -->
+            <div class="left-col">
+              <div class="section-title">
+                <i class="fas fa-filter"></i> Filters
+              </div>
+
+              <!-- Filterat -->
+              <div class="filters">
+                <label>
+                  <strong>Incident Type</strong>
+                  <select id="filterType" class="select">
+                    <option value="all">All Types</option>
+                    <option value="Armed Robbery">Armed Robbery</option>
+                    <option value="Medical">Medical Emergency</option>
+                    <option value="Fire">Fire</option>
+                    <option value="Traffic">Traffic Incident</option>
+                  </select>
+                </label>
+
+                <label>
+                  <strong>Severity Level</strong>
+                  <select id="filterSeverity" class="select">
+                    <option value="all">All Levels</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+                </label>
+              </div>
+
+              <!-- Lista e incidenteve -->
+              <div style="margin-top: var(--spacing-2xl)">
+                <div class="section-title">
+                  <i class="fas fa-exclamation-triangle"></i> Active Incidents
+                </div>
+
+                <!-- Incidents injected nga JavaScript -->
+                <div
+                  class="incident-list"
+                  id="incidentList"
+                  style="
+                    max-height: 400px;
+                    overflow-y: auto;
+                    border: 1px solid var(--border-color);
+                    border-radius: var(--radius-md);
+                    background: var(--bg-tertiary);
+                  "
+                ></div>
+
+                <!-- Buton për hapjen e modalit -->
+                <button
+                  class="btn btn-primary"
+                  id="openCreate"
+                  style="margin-top: var(--spacing-lg); width: 100%"
+                >
+                  <i class="fas fa-plus"></i> Report Incident
+                </button>
+              </div>
+            </div>
+
+            <!-- KOLONA DJATHTË (HARTA) -->
+            <div class="map-col">
+              <div class="section-title">
+                <i class="fas fa-map"></i> Live Incident Map
+              </div>
+              <!-- Container i hartës -->
+              <div id="map"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- MODAL për raportimin e incidentit -->
+    <div class="modal-backdrop" id="modalBackdrop" style="display: none">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Report Incident</h3>
+          <button class="modal-close" id="cancelModal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Forma -->
+          <div class="form-row">
+            <div class="col">
+              <label><strong>Incident Type</strong></label>
+              <select id="incType" class="select">
+                <option>Armed Robbery</option>
+                <option>Medical Emergency</option>
+                <option>Fire</option>
+                <option>Traffic Incident</option>
+              </select>
+            </div>
+
+            <div class="col">
+              <label><strong>Priority</strong></label>
+              <select id="priority" class="select">
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row full">
+            <label><strong>Location</strong></label>
+            <input
+              id="locationInput"
+              class="input"
+              placeholder="Enter street address or coordinates"
+            />
+          </div>
+
+          <label><strong>Description</strong></label>
+          <textarea
+            id="desc"
+            class="input"
+            placeholder="Provide detailed incident information..."
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="cancelModalFooter">Cancel</button>
+          <button class="btn btn-primary" id="submitReport">
+            <i class="fas fa-paper-plane"></i> Submit Report
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+
+    <script>
+      /* ======================
+         INITIALIZIMI I HARTËS
+      ====================== */
+
+      // Krijimi i hartës dhe pozicioni fillestar
+      const map = L.map("map").setView([42.6629, 20.2923], 13);
+
+      // Layer nga OpenStreetMap
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
+      }).addTo(map);
+
+      /* ======================
+         MARKERAT E INCIDENTEVE
+      ====================== */
+
+      const markers = [
+        { lat: 42.6629, lng: 20.2923, title: "Armed Robbery", type: "critical" },
+        { lat: 42.65, lng: 20.3, title: "Medical Emergency", type: "high" },
+        { lat: 42.67, lng: 20.28, title: "Traffic Incident", type: "medium" },
+      ];
+
+      // Shtimi i markerave në hartë
+      markers.forEach((marker) => {
+        const color =
+          marker.type === "critical"
+            ? "#ef4444"
+            : marker.type === "high"
+            ? "#f59e0b"
+            : "#10b981";
+
+        L.circleMarker([marker.lat, marker.lng], {
+          radius: 8,
+          fillColor: color,
+          color: "#fff",
+          weight: 2,
+          fillOpacity: 0.8,
+        })
+          .addTo(map)
+          .bindPopup(
+            `<strong>${marker.title}</strong><br>Priority: ${marker.type}`
+          );
+      });
+
+      /* ======================
+         MODAL LOGIC
+      ====================== */
+
+      const openCreate = document.getElementById("openCreate");
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const cancelModal = document.getElementById("cancelModal");
+      const cancelModalFooter = document.getElementById("cancelModalFooter");
+
+      function openModal() {
+        modalBackdrop.style.display = "flex";
+      }
+
+      function closeModal() {
+        modalBackdrop.style.display = "none";
+      }
+
+      openCreate?.addEventListener("click", openModal);
+      cancelModal?.addEventListener("click", closeModal);
+      cancelModalFooter?.addEventListener("click", closeModal);
+
+      /* ======================
+         DROPDOWN & LOGOUT
+      ====================== */
+
+      document.querySelectorAll(".icon-wrapper").forEach((wrapper) => {
+        wrapper.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const dropdown = wrapper.querySelector(".dropdown-menu");
+          dropdown?.classList.toggle("show");
+        });
+      });
+
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".dropdown-menu").forEach((dropdown) => {
+          dropdown.classList.remove("show");
+        });
+      });
+
+      document.querySelector("[data-logout]")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (typeof logout === "function") logout();
+      });
+    </script>
+  </body>
+</html>

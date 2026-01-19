@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Incidents - SafeRoad AI</title>
+
+    <!-- Leaflet CSS for maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <!-- General design and layout styles -->
+    <link rel="stylesheet" href="css/design-system.css" />
+    <link rel="stylesheet" href="css/app-layout.css" />
+    <link rel="stylesheet" href="css/content-unified.css" />
+    <link rel="stylesheet" href="css/pages-unified.css" />
+    <link rel="stylesheet" href="css/notification.css" />
+
+    <!-- Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- Sidebar: main navigation for the user -->
+      <aside class="sidebar">
+        <div class="brand"><i class="fas fa-road"></i> SafeRoad AI</div>
+        <nav class="nav">
+          <a href="dashboardUser.html">
+            <i class="fas fa-home"></i> Dashboard
+          </a>
+          <a href="incidentsUser.html" class="active">
+            <i class="fas fa-exclamation-circle"></i> Incidents
+          </a>
+          <a href="reportsUser.html">
+            <i class="fas fa-file-alt"></i> Reports
+          </a>
+          <a href="settingsUser.html"> <i class="fas fa-cog"></i> Settings </a>
+        </nav>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main">
+        <!-- Topbar with title and notifications -->
+        <div class="topbar">
+          <h1>My Incidents</h1>
+          <div class="topbar-right">
+            <!-- Notifications -->
+            <div class="notification-wrapper">
+              <button class="icon-btn" id="notificationBtn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">2</span>
+              </button>
+              <!-- Dropdown for notifications -->
+              <div class="notification-dropdown" id="notificationDropdown">
+                <div class="notification-header">
+                  <h4>Notifications</h4>
+                  <button class="mark-all-read" id="markAllRead">
+                    Mark all as read
+                  </button>
+                </div>
+                <div class="notification-list" id="notificationList">
+                  <!-- Notifications will be injected here dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Profile dropdown -->
+            <div class="icon-wrapper">
+              <i class="fas fa-user-circle"></i>
+              <div class="dropdown-menu" id="profileDropdown">
+                <div class="dropdown-title">Account</div>
+                <a href="settingsUser.html">My Account</a>
+                <a href="#" data-logout>Log Out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Page header: description of the user's incidents -->
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2>Your Reported Incidents</h2>
+            <p>View and track all incidents you've reported to SafeRoad AI</p>
+          </div>
+        </div>
+
+        <!-- User statistics grid -->
+        <div class="stats-grid">
+          <div class="stat">
+            <h3>Total Reported</h3>
+            <p id="totalReported">12</p>
+            <div class="small">All time</div>
+          </div>
+          <div class="stat">
+            <h3>Verified</h3>
+            <p id="verified">8</p>
+            <div class="small">Confirmed incidents</div>
+          </div>
+          <div class="stat">
+            <h3>Pending</h3>
+            <p id="pending">2</p>
+            <div class="small">Under review</div>
+          </div>
+          <div class="stat">
+            <h3>Resolved</h3>
+            <p id="resolved">2</p>
+            <div class="small">Authorities notified</div>
+          </div>
+        </div>
+
+        <!-- Filters for incidents -->
+        <div class="panel" style="margin-bottom: var(--spacing-2xl)">
+          <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap">
+            <!-- Search -->
+            <input
+              type="text"
+              placeholder="Search incidents..."
+              id="searchInput"
+              class="input"
+              style="flex: 1; min-width: 200px"
+            />
+
+            <!-- Status filter -->
+            <select id="filterStatus" class="input" style="min-width: 150px">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="verified">Verified</option>
+              <option value="resolved">Resolved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+
+            <!-- Type filter -->
+            <select id="filterType" class="input" style="min-width: 150px">
+              <option value="">All Types</option>
+              <option value="pothole">Pothole</option>
+              <option value="accident">Accident</option>
+              <option value="hazard">Hazard</option>
+              <option value="flooding">Flooding</option>
+            </select>
+
+            <!-- Date filter -->
+            <select id="filterDate" class="input" style="min-width: 150px">
+              <option value="">All Time</option>
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
+              <option value="90">Last 90 Days</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- User incidents table -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Your Incidents</h3>
+            <span class="text-secondary" id="incidentCount"
+              >Showing 12 incidents</span
+            >
+          </div>
+          <table class="incidents-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Severity</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="incidentsTableBody">
+              <!-- Shembuj të incidentëve -->
+              <tr>
+                <td>2024-01-15 14:32</td>
+                <td><span class="badge badge-info">Pothole</span></td>
+                <td>Main St & 5th Ave</td>
+                <td><span class="badge badge-success">Verified</span></td>
+                <td><span class="badge badge-warning">High</span></td>
+                <td>
+                  <button class="btn btn-secondary btn-sm">View</button>
+                </td>
+              </tr>
+              <tr>
+                <td>2024-01-14 09:15</td>
+                <td><span class="badge badge-danger">Accident</span></td>
+                <td>Highway 101, Mile 45</td>
+                <td><span class="badge badge-success">Resolved</span></td>
+                <td><span class="badge badge-danger">Critical</span></td>
+                <td>
+                  <button class="btn btn-secondary btn-sm">View</button>
+                </td>
+              </tr>
+              <tr>
+                <td>2024-01-12 16:45</td>
+                <td><span class="badge badge-warning">Flooding</span></td>
+                <td>Park Dr</td>
+                <td><span class="badge badge-secondary">Pending</span></td>
+                <td><span class="badge badge-warning">High</span></td>
+                <td>
+                  <button class="btn btn-secondary btn-sm">View</button>
+                </td>
+              </tr>
+              <tr>
+                <td>2024-01-10 11:20</td>
+                <td><span class="badge badge-info">Hazard</span></td>
+                <td>Oak Ln</td>
+                <td><span class="badge badge-success">Verified</span></td>
+                <td><span class="badge badge-secondary">Medium</span></td>
+                <td>
+                  <button class="btn btn-secondary btn-sm">View</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <!-- Skriptat për notifikime dhe funksionalitet -->
+    <script src="js/user-notifications.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/incidentUser.js"></script>
+
+    <script>
+      // Check authentication; if not authenticated, redirect to signin
+      if (!isAuthenticated()) {
+        window.location.href = "/signin.html";
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // Profile dropdown
+        document.querySelectorAll(".icon-wrapper").forEach((wrapper) => {
+          wrapper.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const dropdown = wrapper.querySelector(".dropdown-menu");
+            dropdown?.classList.toggle("show");
+          });
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener("click", () => {
+          document.querySelectorAll(".dropdown-menu").forEach((dropdown) => {
+            dropdown.classList.remove("show");
+          });
+        });
+
+        // Log out
+        const logoutLink = document.querySelector("[data-logout]");
+        if (logoutLink) {
+          logoutLink.addEventListener("click", function (e) {
+            e.preventDefault();
+            if (typeof logout === "function") {
+              logout();
+            }
+          });
+        }
+
+        // Event listeners for filters and search
+        document.getElementById("searchInput").addEventListener("input", filterIncidents);
+        document.getElementById("filterStatus").addEventListener("change", filterIncidents);
+        document.getElementById("filterType").addEventListener("change", filterIncidents);
+        document.getElementById("filterDate").addEventListener("change", filterIncidents);
+
+        // "View" buttons for each incident
+        document.querySelectorAll(".btn-secondary").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const row = this.closest("tr");
+            const date = row.cells[0].textContent;
+            alert("View incident from: " + date);
+          });
+        });
+      });
+
+        // Function to filter incidents table by search, type, status and date
+        function filterIncidents() {
+          const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+          const status = document.getElementById("filterStatus").value;
+          const type = document.getElementById("filterType").value;
+          const dateRange = document.getElementById("filterDate").value; // '', '7','30','90'
+
+          const rows = Array.from(document.querySelectorAll("#incidentsTableBody tr"));
+          const now = new Date();
+
+          rows.forEach((row) => {
+            const cells = row.cells;
+            if (!cells || cells.length === 0) return;
+
+            const dateText = (cells[0].textContent || "").trim();
+            const typeText = (cells[1].textContent || "").trim().toLowerCase();
+            const locationText = (cells[2].textContent || "").trim().toLowerCase();
+            const statusText = (cells[3].textContent || "").trim().toLowerCase();
+            const severityText = (cells[4].textContent || "").trim().toLowerCase();
+
+            // Search match (look in type, location, severity, status, date)
+            const matchesQuery =
+              !q ||
+              typeText.includes(q) ||
+              locationText.includes(q) ||
+              statusText.includes(q) ||
+              severityText.includes(q) ||
+              dateText.includes(q);
+
+            // Type filter
+            const matchesType = type === "" || type === "all" || typeText === type.toLowerCase();
+
+            // Status filter
+            const matchesStatus = status === "" || status === "all" || statusText === status.toLowerCase();
+
+            // Date filter
+            let matchesDate = true;
+            if (dateRange && dateRange !== "") {
+              const days = parseInt(dateRange, 10);
+              if (!isNaN(days)) {
+                const parsed = new Date(dateText.replace(" ", "T"));
+                if (!isNaN(parsed.getTime())) {
+                  const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+                  matchesDate = parsed >= cutoff;
+                }
+              }
+            }
+
+            const show = matchesQuery && matchesType && matchesStatus && matchesDate;
+            row.style.display = show ? "" : "none";
+          });
+
+          // Update visible count
+          const visible = document.querySelectorAll('#incidentsTableBody tr:not([style*="display: none"])').length;
+          const countEl = document.getElementById('incidentCount');
+          if (countEl) countEl.textContent = `Showing ${visible} incidents`;
+        }
+    </script>
+  </body>
+</html>

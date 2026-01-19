@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Incident Control Center - SafeRoad AI</title>
+
+    <!-- Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Design and layout styles -->
+    <link rel="stylesheet" href="css/design-system.css" />
+    <link rel="stylesheet" href="css/app-layout.css" />
+    <link rel="stylesheet" href="css/content-unified.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Sidebar: main navigation -->
+      <aside class="sidebar">
+        <div class="brand"><i class="fas fa-shield-alt"></i> SafeRoad AI</div>
+        <nav class="nav">
+          <a href="dashboard.html"> <i class="fas fa-home"></i> Dashboard </a>
+          <a href="map.html"> <i class="fas fa-map"></i> Map </a>
+          <a href="incidents.html" class="active">
+            <i class="fas fa-exclamation-circle"></i> Incidents
+          </a>
+          <a href="units.html"> <i class="fas fa-truck"></i> Units </a>
+          <a href="notifications.html">
+            <i class="fas fa-bell"></i> Notifications
+          </a>
+          <a href="settingssaferoad.html">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main">
+        <!-- Topbar with title and buttons -->
+        <div class="topbar">
+          <h1>Incident Control Center</h1>
+          <div class="topbar-right">
+            <!-- Button for main notifications -->
+            <button class="icon-btn">
+              <i class="fas fa-bell"></i>
+              <span class="notification-badge">3</span>
+            </button>
+
+            <!-- Profile dropdown -->
+            <div class="icon-wrapper">
+              <i class="fas fa-user-circle"></i>
+              <div class="dropdown-menu" id="profileDropdown">
+                <div class="dropdown-title">Account</div>
+                <a href="#" data-logout>Log Out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert banner for pending reports -->
+        <div id="alertBanner" class="alert alert-warning hidden">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>
+            <div class="alert-title">Pending Reports</div>
+            <span id="alertText"
+              >You have pending incidents requiring attention</span
+            >
+          </div>
+        </div>
+
+        <!-- Incident statistics grid -->
+        <div class="stats-grid">
+          <div class="stat">
+            <h3>
+              <i class="fas fa-clock" style="color: var(--danger)"></i> Pending
+            </h3>
+            <p id="statPending">0</p>
+            <div class="small">Awaiting review</div>
+          </div>
+          <div class="stat">
+            <h3>
+              <i class="fas fa-fire" style="color: var(--warning)"></i> Active
+            </h3>
+            <p id="statEmergencies">0</p>
+            <div class="small">In progress</div>
+          </div>
+          <div class="stat">
+            <h3>
+              <i class="fas fa-camera" style="color: var(--primary-accent)"></i>
+              AI Detections
+            </h3>
+            <p id="statAI">0</p>
+            <div class="small">Last 24 hours</div>
+          </div>
+          <div class="stat">
+            <h3>
+              <i class="fas fa-check-circle" style="color: var(--success)"></i>
+              Resolved
+            </h3>
+            <p id="statResolved">0</p>
+            <div class="small">Today</div>
+          </div>
+        </div>
+
+        <!-- Header for the incidents section -->
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 style="margin-bottom: 0.5rem">All Incidents</h2>
+            <p class="subtitle">
+              Manage, review, and dispatch emergency responses
+            </p>
+          </div>
+          <div class="page-actions">
+            <!-- Button to simulate AI detection -->
+            <button class="btn btn-primary" onclick="openAISimulationModal()">
+              <i class="fas fa-video"></i> Simulate AI Detection
+            </button>
+          </div>
+        </div>
+
+        <!-- Card with filters for incidents -->
+        <div class="card" style="margin-bottom: var(--spacing-2xl)">
+          <div class="filters-bar">
+            <!-- Search -->
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search incidents by ID, location, type..."
+              style="
+                flex: 1;
+                min-width: 200px;
+                padding: var(--spacing-md) var(--spacing-lg);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+              "
+            />
+            <!-- Category filter -->
+            <select
+              id="categoryFilter"
+              style="
+                padding: var(--spacing-md) var(--spacing-lg);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+              "
+            >
+              <option value="all">All Categories</option>
+              <option value="accident">Accident</option>
+              <option value="roadblock">Road Block</option>
+              <option value="hazard">Hazard</option>
+              <option value="other">Other</option>
+            </select>
+            <!-- Status filter -->
+            <select
+              id="statusFilter"
+              style="
+                padding: var(--spacing-md) var(--spacing-lg);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+              "
+            >
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <!-- Detection source filter -->
+            <select
+              id="detectionFilter"
+              style="
+                padding: var(--spacing-md) var(--spacing-lg);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+              "
+            >
+              <option value="all">All Sources</option>
+              <option value="ai">AI Detected</option>
+              <option value="user">User Reported</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Incident list -->
+        <div id="incidentList">
+          <div
+            class="card"
+            style="text-align: center; padding: var(--spacing-3xl)"
+          >
+            <i
+              class="fas fa-spinner fa-spin"
+              style="
+                font-size: 48px;
+                color: var(--primary-accent);
+                margin-bottom: var(--spacing-lg);
+              "
+            ></i>
+            <p class="text-muted">Loading incidents...</p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal for AI simulation -->
+    <div id="aiSimModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h3><i class="fas fa-video"></i> Simulate AI Camera Detection</h3>
+          <button class="modal-close" onclick="closeAISimulationModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="aiSimForm">
+            <!-- Incident title -->
+            <label><strong>Incident Title *</strong></label>
+            <input
+              type="text"
+              id="aiTitle"
+              required
+              placeholder="e.g., Traffic Accident"
+              class="input"
+            />
+
+            <!-- Incident location -->
+            <label style="margin-top: var(--spacing-lg)"><strong>Location *</strong></label>
+            <input
+              type="text"
+              id="aiLocation"
+              required
+              placeholder="e.g., Highway 101, Exit 20"
+              class="input"
+            />
+
+            <!-- Incident category -->
+            <label style="margin-top: var(--spacing-lg)"><strong>Category</strong></label>
+            <select id="aiCategory" class="input">
+              <option value="accident">Accident</option>
+              <option value="roadblock">Road Block</option>
+              <option value="hazard">Hazard</option>
+              <option value="other">Other</option>
+            </select>
+
+            <!-- Description -->
+            <label style="margin-top: var(--spacing-lg)"><strong>Description</strong></label>
+            <textarea
+              id="aiDescription"
+              class="input"
+              placeholder="AI detection details..."
+            ></textarea>
+
+            <!-- Checkbox for injuries -->
+            <label style="margin-top: var(--spacing-lg); display: flex; align-items: center; gap: var(--spacing-md); cursor: pointer;">
+              <input
+                type="checkbox"
+                id="aiHasInjuries"
+                style="width: 20px; height: 20px; cursor: pointer"
+              />
+              <span>Injuries Detected (auto-dispatch ambulance)</span>
+            </label>
+
+            <!-- AI confidence (%) -->
+            <label style="margin-top: var(--spacing-lg)"><strong>AI Confidence (%)</strong></label>
+            <input
+              type="number"
+              id="aiConfidence"
+              min="0"
+              max="100"
+              value="95"
+              class="input"
+            />
+
+            <!-- Camera ID -->
+            <label style="margin-top: var(--spacing-lg)"><strong>Camera ID</strong></label>
+            <input
+              type="text"
+              id="aiCameraId"
+              placeholder="e.g., CAM-101-20"
+              class="input"
+            />
+          </form>
+        </div>
+        <!-- Modal footer with buttons -->
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            onclick="closeAISimulationModal()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="submitAISimulation()"
+          >
+            <i class="fas fa-play"></i> Simulate Detection
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts for functionality -->
+    <script src="js/api.js"></script>
+    <script src="js/incidents-control.js"></script>
+    <script>
+      // Profile dropdown
+      document.querySelectorAll(".icon-wrapper").forEach((wrapper) => {
+        wrapper.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const dropdown = wrapper.querySelector(".dropdown-menu");
+          dropdown?.classList.toggle("show");
+        });
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".dropdown-menu").forEach((dropdown) => {
+          dropdown.classList.remove("show");
+        });
+      });
+
+      // Modal functions for AI
+      function openAISimulationModal() {
+        document.getElementById("aiSimModal").classList.remove("hidden");
+      }
+
+      function closeAISimulationModal() {
+        document.getElementById("aiSimModal").classList.add("hidden");
+      }
+
+      function submitAISimulation() {
+        const form = document.getElementById("aiSimForm");
+        if (form.checkValidity() === false) {
+          alert("Please fill in required fields");
+          return;
+        }
+        closeAISimulationModal();
+        alert("AI detection simulated successfully!");
+      }
+
+      // Log out
+      document
+        .querySelector("[data-logout]")
+        ?.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (typeof logout === "function") logout();
+        });
+
+      // Check authentication and roles
+      document.addEventListener("DOMContentLoaded", () => {
+        redirectIfNotAuthenticated?.();
+        if (typeof isOwner === "function" && !isOwner()) {
+          window.location.href = "incidentsUser.html";
+        }
+      });
+    </script>
+  </body>
+</html>

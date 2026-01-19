@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - SafeRoad AI (User)</title>
+
+    <!-- Leaflet CSS for the map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <!-- Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Design and layout styles -->
+    <link rel="stylesheet" href="css/design-system.css" />
+    <link rel="stylesheet" href="css/app-layout.css" />
+    <link rel="stylesheet" href="css/content-unified.css" />
+    <link rel="stylesheet" href="css/notification.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Sidebar: main navigation -->
+      <aside class="sidebar">
+        <div class="brand"><i class="fas fa-road"></i> SafeRoad AI</div>
+        <nav class="nav">
+          <a href="dashboardUser.html" class="active">
+            <i class="fas fa-home"></i> Dashboard
+          </a>
+          <a href="incidentsUser.html">
+            <i class="fas fa-exclamation-circle"></i> Incidents
+          </a>
+          <a href="reportsUser.html">
+            <i class="fas fa-file-alt"></i> Reports
+          </a>
+          <a href="settingsUser.html"> <i class="fas fa-cog"></i> Settings </a>
+        </nav>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main">
+        <!-- Topbar with title, report button and notifications -->
+        <div class="topbar">
+          <h1>Dashboard</h1>
+          <div class="topbar-right">
+            <!-- Button to report an incident -->
+            <button class="btn btn-primary btn-sm" id="createReportBtn">
+              <i class="fas fa-plus"></i> Report Incident
+            </button>
+
+            <!-- Notifications dropdown -->
+            <div class="notification-wrapper">
+              <button class="icon-btn" id="notificationBtn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">2</span>
+              </button>
+              <div class="notification-dropdown" id="notificationDropdown">
+                <div class="notification-header">
+                  <h4>Notifications</h4>
+                  <button class="mark-all-read" id="markAllRead">
+                    Mark all as read
+                  </button>
+                </div>
+                <div class="notification-list" id="notificationList">
+                  <!-- Example notification -->
+                  <div class="notification-item unread" data-id="1">
+                    <div class="notification-checkbox">
+                      <input type="checkbox" class="read-checkbox" />
+                    </div>
+                    <div class="notification-content">
+                      <p class="notification-message">
+                        Main Street is under construction. Please use Oak Avenue
+                        as an alternative route.
+                      </p>
+                      <div class="notification-actions">
+                        <button class="btn-view" data-notification-id="1">
+                          <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn-delete" data-notification-id="1">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- User profile icon with dropdown -->
+            <div class="icon-wrapper">
+              <i class="fas fa-user-circle"></i>
+              <div class="dropdown-menu" id="profileDropdown">
+                <div class="dropdown-title">Account</div>
+                <a href="settingsUser.html">My Account</a>
+                <a href="#" data-logout>Log Out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistics grid -->
+        <div class="stats-grid">
+          <div class="stat">
+            <h3>Total Incidents (24h)</h3>
+            <p id="statTotal">25</p>
+            <div class="small">In your area</div>
+          </div>
+          <div class="stat">
+            <h3>AI Verified</h3>
+            <p id="statAI">18</p>
+            <div class="small">Confirmed by system</div>
+          </div>
+          <div class="stat">
+            <h3>User Reported</h3>
+            <p id="statUser">7</p>
+            <div class="small">Community reports</div>
+          </div>
+          <div class="stat">
+            <h3>High Priority</h3>
+            <p id="statHigh">4</p>
+            <div class="small">Needs attention</div>
+          </div>
+        </div>
+
+        <!-- Section with the real-time incident map -->
+        <section class="section" style="margin-bottom: var(--spacing-2xl)">
+          <div class="section-title">
+            <i class="fas fa-map"></i> Real-Time Incident Map
+          </div>
+          <div class="panel">
+            <!-- Div for the Leaflet map -->
+            <div
+              id="map"
+              style="height: 300px; border-radius: var(--radius-md)"
+            ></div>
+
+            <!-- Severity legend -->
+            <div
+              style="
+                margin-top: var(--spacing-lg);
+                padding-top: var(--spacing-lg);
+                border-top: 1px solid var(--border-color);
+                font-size: var(--font-size-sm);
+                color: var(--text-muted);
+              "
+            >
+              <strong>Severity Legend:</strong>
+              <div
+                style="
+                  display: flex;
+                  gap: var(--spacing-md);
+                  margin-top: var(--spacing-sm);
+                  flex-wrap: wrap;
+                "
+              >
+                <span style="display: inline-flex; align-items: center; gap: 6px">
+                  <i
+                    class="fas fa-circle"
+                    style="color: var(--danger); font-size: 8px"
+                  ></i>
+                  Critical
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 6px">
+                  <i
+                    class="fas fa-circle"
+                    style="color: var(--warning); font-size: 8px"
+                  ></i>
+                  High
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 6px">
+                  <i
+                    class="fas fa-circle"
+                    style="color: var(--success); font-size: 8px"
+                  ></i>
+                  Medium
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 6px">
+                  <i
+                    class="fas fa-circle"
+                    style="color: var(--text-muted); font-size: 8px"
+                  ></i>
+                  Low
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Seksioni i incidenteve të fundit -->
+        <section class="section">
+          <h2 class="section-title" style="margin-bottom: var(--spacing-lg)">
+            <i class="fas fa-fire"></i> Recent Incidents
+          </h2>
+          <div
+            id="incidentList"
+            class="incident-list"
+            style="display: grid; gap: var(--spacing-lg)"
+          ></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Skriptat për funksionalitetin e dashboard-it -->
+    <script src="js/user-notifications.js"></script>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+      // Initialize the map with Leaflet
+      const map = L.map("map").setView([37.7749, -122.4194], 10);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap contributors",
+      }).addTo(map);
+
+      // Incidente shembull (mock data)
+      const mockIncidents = [
+        { lat: 37.7749, lng: -122.4194, severity: "Critical", title: "Major Accident" },
+        { lat: 37.7849, lng: -122.4294, severity: "High", title: "Traffic Hazard" },
+        { lat: 37.7649, lng: -122.4094, severity: "Medium", title: "Road Work" },
+        { lat: 37.7549, lng: -122.3994, severity: "Low", title: "Minor Issue" },
+        { lat: 37.7449, lng: -122.3894, severity: "Critical", title: "Emergency" },
+      ];
+
+      // Colors by severity
+      const severityColors = {
+        Critical: "#dc3545",
+        High: "#fd7e14",
+        Medium: "#28a745",
+        Low: "#6c757d",
+      };
+
+      // Add incident markers to the map
+      mockIncidents.forEach((incident) => {
+        const color = severityColors[incident.severity];
+        L.circleMarker([incident.lat, incident.lng], {
+          color: color,
+          fillColor: color,
+          fillOpacity: 0.8,
+          radius: 8,
+        })
+          .addTo(map)
+          .bindPopup(
+            `<strong>${incident.title}</strong><br>Severity: ${incident.severity}`
+          );
+      });
+    </script>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script>
+      // Kontrollimi nëse përdoruesi është i autentikuar
+      if (!isAuthenticated()) {
+        window.location.href = "/signin.html";
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // Dropdown i profilit
+        document.querySelectorAll(".icon-wrapper").forEach((wrapper) => {
+          wrapper.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const dropdown = wrapper.querySelector(".dropdown-menu");
+            dropdown?.classList.toggle("show");
+          });
+        });
+
+        // Mbyll dropdown-in kur klikohet jashtë
+        document.addEventListener("click", () => {
+          document.querySelectorAll(".dropdown-menu").forEach((dropdown) => {
+            dropdown.classList.remove("show");
+          });
+        });
+
+        // Log out
+        const logoutLink = document.querySelector("[data-logout]");
+        if (logoutLink) {
+          logoutLink.addEventListener("click", function (e) {
+            e.preventDefault();
+            if (typeof logout === "function") {
+              logout();
+            }
+          });
+        }
+
+        // Butoni për raportim incidenti ridrejton në faqen e raporteve
+        const reportBtn = document.getElementById("createReportBtn");
+        if (reportBtn) {
+          reportBtn.addEventListener("click", () => {
+            window.location.href = "reportsUser.html";
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

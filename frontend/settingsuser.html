@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- =========================
+         META & TITLE
+    ========================== -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings - SafeRoad AI</title>
+
+    <!-- =========================
+         STYLES & LIBRARIES
+    ========================== -->
+    <!-- Leaflet map styles (used in notification modal) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <!-- Design system & layout styles -->
+    <link rel="stylesheet" href="css/design-system.css" />
+    <link rel="stylesheet" href="css/app-layout.css" />
+    <link rel="stylesheet" href="css/content-unified.css" />
+    <link rel="stylesheet" href="css/pages-unified.css" />
+    <link rel="stylesheet" href="css/notification.css" />
+
+    <!-- Font Awesome icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+
+  <body>
+    <!-- =========================
+         APP WRAPPER
+    ========================== -->
+    <div class="app">
+
+      <!-- =========================
+           SIDEBAR / NAVIGATION
+      ========================== -->
+      <aside class="sidebar">
+        <!-- App brand / logo -->
+        <div class="brand">
+          <i class="fas fa-road"></i> SafeRoad AI
+        </div>
+
+        <!-- Navigation links -->
+        <nav class="nav">
+          <a href="dashboardUser.html">
+            <i class="fas fa-home"></i> Dashboard
+          </a>
+          <a href="incidentsUser.html">
+            <i class="fas fa-exclamation-circle"></i> Incidents
+          </a>
+          <a href="reportsUser.html">
+            <i class="fas fa-file-alt"></i> Reports
+          </a>
+          <!-- Active page -->
+          <a href="settingsUser.html" class="active">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+        </nav>
+      </aside>
+
+      <!-- =========================
+           MAIN CONTENT AREA
+      ========================== -->
+      <main class="main">
+
+        <!-- =========================
+             TOP BAR
+        ========================== -->
+        <div class="topbar">
+          <h1>Settings</h1>
+
+          <div class="topbar-right">
+
+            <!-- NOTIFICATIONS -->
+            <div class="notification-wrapper">
+              <button class="icon-btn" id="notificationBtn">
+                <i class="fas fa-bell"></i>
+                <!-- Notification count -->
+                <span class="notification-badge" id="notificationCount">2</span>
+              </button>
+
+              <!-- Notification dropdown -->
+              <div class="notification-dropdown" id="notificationDropdown">
+                <div class="notification-header">
+                  <h4>Notifications</h4>
+                  <button class="mark-all-read" id="markAllRead">
+                    Mark all as read
+                  </button>
+                </div>
+
+                <!-- Notifications list (filled via JS) -->
+                <div class="notification-list" id="notificationList"></div>
+              </div>
+            </div>
+
+            <!-- USER PROFILE DROPDOWN -->
+            <div class="icon-wrapper">
+              <i class="fas fa-user-circle"></i>
+
+              <div class="dropdown-menu" id="profileDropdown">
+                <div class="dropdown-title">Account</div>
+                <a href="settingsUser.html">My Account</a>
+                <a href="#" data-logout>Log Out</a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- =========================
+             PAGE HEADER
+        ========================== -->
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2>Account Settings</h2>
+            <p>Manage your profile, preferences, and security settings</p>
+          </div>
+        </div>
+
+        <!-- =========================
+             SETTINGS TABS
+        ========================== -->
+        <div class="panel">
+          <div class="settings-tabs">
+            <div class="settings-tab active" data-tab="profile">
+              <i class="fas fa-user"></i> Profile
+            </div>
+            <div class="settings-tab" data-tab="notifications">
+              <i class="fas fa-bell"></i> Notifications
+            </div>
+            <div class="settings-tab" data-tab="privacy">
+              <i class="fas fa-lock"></i> Privacy & Security
+            </div>
+            <div class="settings-tab" data-tab="preferences">
+              <i class="fas fa-cog"></i> Preferences
+            </div>
+          </div>
+        </div>
+
+        <!-- =========================
+             PROFILE SECTION
+        ========================== -->
+        <div class="settings-section active" data-section="profile">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Profile Information</h3>
+            </div>
+
+            <div class="panel-body">
+              <form id="profileForm">
+                <!-- Name & Email -->
+                <div class="settings-group">
+                  <div class="settings-item">
+                    <label class="form-label">Full Name</label>
+                    <input id="profileName" type="text" class="input" value="John Doe" />
+                  </div>
+                  <div class="settings-item">
+                    <label class="form-label">Email Address</label>
+                    <input id="profileEmail" type="email" class="input" value="john@example.com" />
+                  </div>
+                </div>
+
+                <!-- Phone & City -->
+                <div class="settings-group">
+                  <div class="settings-item">
+                    <label class="form-label">Phone Number</label>
+                    <input id="profilePhone" type="tel" class="input" />
+                  </div>
+                  <div class="settings-item">
+                    <label class="form-label">City/Region</label>
+                    <input id="profileCity" type="text" class="input" />
+                  </div>
+                </div>
+
+                <!-- Bio -->
+                <div class="settings-group">
+                  <div class="settings-item" style="grid-column: 1 / -1;">
+                    <label class="form-label">Bio/About</label>
+                    <textarea id="profileBio" class="input" rows="3"></textarea>
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div style="display:flex; gap:1rem;">
+                  <button id="saveProfileBtn" type="submit" class="btn btn-primary">
+                    Save Changes
+                  </button>
+                  <button type="reset" class="btn btn-secondary">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- =========================
+             DANGER ZONE
+        ========================== -->
+        <div class="panel" style="border-color: var(--color-danger-light);">
+          <div class="panel-header">
+            <h3 class="panel-title" style="color: var(--color-danger);">
+              <i class="fas fa-exclamation-triangle"></i> Danger Zone
+            </h3>
+          </div>
+
+          <div class="panel-body">
+            <div style="display:flex; justify-content:space-between;">
+              <div>
+                <h4>Delete Account</h4>
+                <p class="small text-secondary">
+                  This action cannot be undone.
+                </p>
+              </div>
+              <button id="deleteAccountBtn" class="btn btn-danger">Delete Account</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- =========================
+         SCRIPTS
+    ========================== -->
+    <script src="js/user-notifications.js"></script>
+    <script src="js/api.js"></script>
+
+    <script>
+      /* Redirect if user is not authenticated */
+      if (!isAuthenticated()) {
+        window.location.href = "/signin.html";
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+
+        /* Profile dropdown toggle */
+        document.querySelectorAll(".icon-wrapper").forEach((wrapper) => {
+          wrapper.addEventListener("click", (e) => {
+            e.stopPropagation();
+            wrapper.querySelector(".dropdown-menu")?.classList.toggle("show");
+          });
+        });
+
+        /* Close dropdowns on outside click */
+        document.addEventListener("click", () => {
+          document
+            .querySelectorAll(".dropdown-menu")
+            .forEach((d) => d.classList.remove("show"));
+        });
+
+        /* Logout handler */
+        document.querySelector("[data-logout]")?.addEventListener("click", (e) => {
+          e.preventDefault();
+          logout?.();
+        });
+
+        /* Tabs switching logic */
+        document.querySelectorAll(".settings-tab").forEach((tab) => {
+          tab.addEventListener("click", function () {
+            const target = this.dataset.tab;
+
+            document.querySelectorAll(".settings-tab").forEach(t => t.classList.remove("active"));
+            document.querySelectorAll(".settings-section").forEach(s => s.classList.remove("active"));
+
+            this.classList.add("active");
+            document.querySelector(`[data-section="${target}"]`)?.classList.add("active");
+          });
+        });
+
+        /* Profile form submit - send updated details to API */
+        document.getElementById("profileForm")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const name = document.getElementById("profileName").value;
+          const email = document.getElementById("profileEmail").value;
+          const phone = document.getElementById("profilePhone").value;
+
+          try {
+            const data = await apiRequest("/api/auth/updatedetails", {
+              method: "PUT",
+              body: { name, email, phone },
+            });
+
+            // Update local user cache if present
+            if (data && data.data) {
+              localStorage.setItem("user", JSON.stringify(data.data));
+            }
+
+            showToast("Profile updated successfully!", "success");
+          } catch (err) {
+            showToast("Error updating profile: " + err.message, "error");
+          }
+        });
+
+        /* Delete account handler */
+        document.getElementById("deleteAccountBtn")?.addEventListener("click", async (e) => {
+          if (!confirm("Are you sure you want to delete your account? This action cannot be undone.")) return;
+          try {
+            await apiRequest("/api/auth/me", { method: "DELETE" });
+            // Clear storage and redirect to signin
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            showToast("Account deleted", "warning");
+            setTimeout(() => (window.location.href = "/signin.html"), 800);
+          } catch (err) {
+            showToast("Error deleting account: " + err.message, "error");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

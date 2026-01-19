@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Units - SafeRoad AI</title>
+
+    <!-- Font Awesome për ikonat -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- CSS i dizajnit dhe layout-it të përgjithshëm -->
+    <link rel="stylesheet" href="css/design-system.css" />
+    <link rel="stylesheet" href="css/app-layout.css" />
+    <link rel="stylesheet" href="css/content-unified.css" />
+    <link rel="stylesheet" href="css/pages-unified.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Sidebar navigimi -->
+      <aside class="sidebar">
+        <div class="brand">
+          <i class="fas fa-shield-alt"></i> SafeRoad AI
+        </div>
+        <nav class="nav">
+          <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+          <a href="map.html"><i class="fas fa-map"></i> Map</a>
+          <a href="incidents.html"><i class="fas fa-exclamation-circle"></i> Incidents</a>
+          <a href="units.html" class="active"><i class="fas fa-truck"></i> Units</a>
+          <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+          <a href="settingssaferoad.html"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+      </aside>
+
+      <!-- Përmbajtja kryesore -->
+      <main class="main">
+        <!-- Topbar me titull dhe notifikime -->
+        <div class="topbar">
+          <h1>Units Management</h1>
+          <div class="topbar-right">
+            <!-- Buton notifikimesh -->
+            <button class="icon-btn">
+              <i class="fas fa-bell"></i>
+              <span class="notification-badge">3</span>
+            </button>
+
+            <!-- Profil përdoruesi dhe dropdown -->
+            <div class="icon-wrapper">
+              <i class="fas fa-user-circle"></i>
+              <div class="dropdown-menu" id="profileDropdown">
+                <div class="dropdown-title">Account</div>
+                <a href="#" data-logout>Log Out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistikat e njësive -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Total Units</h3>
+            <p id="totalUnits">8</p>
+          </div>
+          <div class="stat-card">
+            <h3>Available</h3>
+            <p id="availableUnits">5</p>
+          </div>
+          <div class="stat-card">
+            <h3>On Call</h3>
+            <p id="onCallUnits">2</p>
+          </div>
+          <div class="stat-card">
+            <h3>Offline</h3>
+            <p id="offlineUnits">1</p>
+          </div>
+        </div>
+
+        <!-- FILTERS: Kërkim dhe filtrim sipas tipit/statusit -->
+        <div class="card" style="margin-bottom: var(--spacing-2xl)">
+          <div style="display: flex; gap: var(--spacing-lg); flex-wrap: wrap">
+            <!-- Input për kërkim sipas Unit ID ose Officer -->
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search by Unit ID or Officer"
+              style="
+                flex: 1;
+                min-width: 200px;
+                padding: var(--spacing-md) var(--spacing-lg);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+              "
+            />
+
+            <!-- Dropdown për filter tipin e njësisë -->
+            <select
+              id="typeFilter"
+              style="
+                padding: var(--spacing-md) var(--spacing-lg);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+              "
+            >
+              <option value="all">All Types</option>
+              <option value="police">Police</option>
+              <option value="fire">Fire Unit</option>
+              <option value="medical">Medical</option>
+            </select>
+
+            <!-- Dropdown për filter statusin e njësisë -->
+            <select
+              id="statusFilter"
+              style="
+                padding: var(--spacing-md) var(--spacing-lg);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+              "
+            >
+              <option value="all">All Statuses</option>
+              <option value="available">Available</option>
+              <option value="oncall">On Call</option>
+              <option value="offline">Offline</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tabela me të gjitha njësitë -->
+        <div class="card">
+          <h3 style="margin-top: 0; margin-bottom: var(--spacing-lg)">All Units (8)</h3>
+          <div style="overflow-x: auto">
+            <table class="units-table">
+              <thead>
+                <tr>
+                  <th>Unit ID</th>
+                  <th>Type</th>
+                  <th>Officer</th>
+                  <th>Vehicle</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Assignment</th>
+                  <th>Last Active</th>
+                </tr>
+              </thead>
+              <tbody id="unitsTableBody">
+                <!-- Rreshtat do të gjenerohen nga JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- JS i API-së dhe i njësive -->
+    <script src="js/api.js"></script>
+    <script src="js/units.js"></script>
+
+    <!-- Dropdown profil dhe log out -->
+    <script>
+      // Toggle dropdown kur klikohet mbi ikonën e profilit
+      document.querySelectorAll(".icon-wrapper").forEach((wrapper) => {
+        wrapper.addEventListener("click", (e) => {
+          e.stopPropagation(); // Parandalon mbylljen e menjëhershme nga click global
+          const dropdown = wrapper.querySelector(".dropdown-menu");
+          dropdown?.classList.toggle("show");
+        });
+      });
+
+      // Mbyll të gjitha dropdown kur klikojmë jashtë
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".dropdown-menu").forEach((dropdown) => {
+          dropdown.classList.remove("show");
+        });
+      });
+
+      // Log out kur klikojmë "Log Out"
+      document
+        .querySelector("[data-logout]")
+        ?.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (typeof logout === "function") logout();
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SafeRoad AI — Owner Dashboard</title>
+
+    <!-- Leaflet CSS for interactive maps -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
+    />
+    <!-- Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <!-- Project CSS files -->
+    <link rel="stylesheet" href="css/design-system.css" />
+    <link rel="stylesheet" href="css/app-layout.css" />
+    <link rel="stylesheet" href="css/content-unified.css" />
+
+    <!-- API & JS functions -->
+    <script src="js/api.js"></script>
+  </head>
+
+  <body>
+    <!-- Kontrolli i autentikimit -->
+    <script>
+      if (!isAuthenticated()) {
+        // Nëse përdoruesi nuk është i kyçur, ridrejto te faqja e login
+        window.location.href = "/signin.html";
+      } else if (!isOwner()) {
+        // Nëse nuk është pronar, ridrejto te dashboard i përdoruesit të zakonshëm
+        window.location.href = "/dashboardUser.html";
+      }
+    </script>
+
+    <div class="app">
+      <!-- Sidebar me navigim -->
+      <aside class="sidebar">
+        <div class="brand">
+          <i class="fas fa-shield-alt"></i> SafeRoad AI
+        </div>
+        <nav class="nav">
+          <a href="dashboard.html" class="active">
+            <i class="fas fa-home"></i> Dashboard
+          </a>
+          <a href="map.html"> <i class="fas fa-map"></i> Map View </a>
+          <a href="incidents.html">
+            <i class="fas fa-exclamation-circle"></i> Incidents
+          </a>
+          <a href="units.html"> <i class="fas fa-van-shuttle"></i> Units </a>
+          <a href="notifications.html">
+            <i class="fas fa-bell"></i> Notifications
+          </a>
+          <a href="settingssaferoad.html">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main">
+        <!-- Topbar me titull dhe notifikime -->
+        <div class="topbar">
+          <h1>Dashboard</h1>
+          <div class="topbar-right">
+            <!-- Buton për notifikime -->
+            <button
+              class="icon-btn"
+              aria-label="Notifications"
+              onclick="window.location.href='notifications.html'"
+            >
+              <i class="fa-regular fa-bell"></i>
+              <span class="notification-badge" id="notificationBadge">3</span>
+            </button>
+
+            <!-- Dropdown për profil -->
+            <div class="icon-wrapper">
+              <i class="fas fa-user-circle"></i>
+              <div class="dropdown-menu" id="profileDropdown">
+                <div class="dropdown-title">Account</div>
+                <a href="#" onclick="openOfficerInfo(); return false;">Officer Info</a>
+                <a href="#" data-logout>Log Out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header i faqes me veprime -->
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 style="margin-bottom: 0.5rem">Dashboard</h2>
+            <p class="subtitle">Overview — incidents & active units</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" id="createReportBtn">
+              <i class="fas fa-plus"></i> Create Report
+            </button>
+            <button class="btn btn-primary" id="dispatchUnitBtn">
+              <i class="fas fa-truck"></i> Dispatch Unit
+            </button>
+            <button class="btn btn-secondary" id="viewAlertsBtn">
+              <i class="fas fa-exclamation"></i> View Alerts (3)
+            </button>
+          </div>
+        </div>
+
+        <!-- Statistikat kryesore -->
+        <div class="stats-grid">
+          <div class="stat">
+            <h3>Active Incidents</h3>
+            <p id="activeInc">12</p>
+            <div class="small">+3 from last hour</div>
+          </div>
+          <div class="stat">
+            <h3>High Priority</h3>
+            <p id="highPri">4</p>
+            <div class="small">Requires immediate attention</div>
+          </div>
+          <div class="stat">
+            <h3>Units Available</h3>
+            <p id="unitsAvail">28 / 35</p>
+            <div class="small">7 units on assignment</div>
+          </div>
+          <div class="stat">
+            <h3>Avg Response Time</h3>
+            <p id="avgResp">6.2 m</p>
+            <div class="small">-12% from yesterday</div>
+          </div>
+        </div>
+
+        <!-- Kartat kryesore për veprime -->
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-2xl);
+          "
+        >
+          <!-- Card për raport të ri -->
+          <div class="card">
+            <div style="margin-bottom: var(--spacing-lg)">
+              <div style="font-weight: 700; margin-bottom: var(--spacing-sm)">
+                Create Report
+              </div>
+              <div class="text-muted">New incident report</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openCreate()">Open</button>
+          </div>
+
+          <!-- Card për simulim AI Detection -->
+          <div class="card">
+            <div style="margin-bottom: var(--spacing-lg)">
+              <div style="font-weight: 700; margin-bottom: var(--spacing-sm)">
+                AI Detection
+              </div>
+              <div class="text-muted">Simulate camera detection</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="simulateAIDetection()">Simulate</button>
+          </div>
+
+          <!-- Card për alertet urgjente -->
+          <div class="card">
+            <div style="margin-bottom: var(--spacing-lg)">
+              <div style="font-weight: 700; margin-bottom: var(--spacing-sm)">
+                View Alerts
+              </div>
+              <div class="text-muted">3 urgent alerts</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openAlerts()">Open</button>
+          </div>
+        </div>
+
+        <!-- Dy kolona: Hartë dhe njësitë aktive -->
+        <div class="two-col">
+          <!-- Panel me hartë -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Live Incident Map</h3>
+              <small class="text-muted">(Placeholder)</small>
+            </div>
+            <div id="map" style="height: 300px; border-radius: var(--radius-md)"></div>
+            <!-- Legend for severity -->
+            <div style="margin-top: var(--spacing-lg); padding-top: var(--spacing-lg); border-top: 1px solid var(--border-color); font-size: var(--font-size-sm); color: var(--text-muted);">
+              <strong>Severity Legend:</strong>
+              <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-sm); flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 6px">
+                  <i class="fas fa-circle" style="color: var(--danger); font-size: 8px"></i> Critical
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 6px">
+                  <i class="fas fa-circle" style="color: var(--warning); font-size: 8px"></i> High
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 6px">
+                  <i class="fas fa-circle" style="color: var(--success); font-size: 8px"></i> Medium
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 6px">
+                  <i class="fas fa-circle" style="color: var(--text-muted); font-size: 8px"></i> Low
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel me njësitë aktive -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Active Units</h3>
+              <a href="units.html" style="font-size: var(--font-size-sm); color: var(--primary-accent); text-decoration: none;">View all →</a>
+            </div>
+            <div id="unitsList" aria-live="polite"></div>
+            <div class="panel-footer">
+              <button class="btn btn-secondary btn-sm" onclick="messageAll()">Message All</button>
+              <button class="btn btn-secondary btn-sm" onclick="recallAll()">Recall All</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela e incidenteve të fundit -->
+        <section class="section" style="margin-top: var(--spacing-2xl)">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg); gap: var(--spacing-lg); flex-wrap: wrap;">
+            <h3 class="section-title" style="margin-bottom: 0">Recent Incidents</h3>
+            <div style="display: flex; flex-direction: row; gap: var(--spacing-md); align-items: center;">
+              <select id="severityFilter" class="btn btn-secondary" onchange="applyFilter()" style="border: 1px solid var(--border-color); background: var(--white); padding: var(--spacing-md) var(--spacing-lg);">
+                <option value="all">All severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="addDemoIncident()">+ Add Demo Incident</button>
+            </div>
+          </div>
+
+          <div class="card" style="overflow-x: auto">
+            <table style="width: 100%; border-collapse: collapse">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Location</th>
+                  <th>Severity</th>
+                  <th>Status</th>
+                  <th>Unit</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="incTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal për raport të ri -->
+    <div id="createReportModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Create Incident Report</h3>
+          <button class="modal-close" onclick="closeCreateReport()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label>Incident Type</label>
+          <input type="text" id="repType" class="input" placeholder="e.g., Road Accident" />
+
+          <label style="margin-top: var(--spacing-lg)">Location</label>
+          <input type="text" id="repLocation" class="input" placeholder="Enter location" />
+
+          <label style="margin-top: var(--spacing-lg)">Severity</label>
+          <select id="repSeverity" class="input">
+            <option>Critical</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+
+          <label style="margin-top: var(--spacing-lg)">Description</label>
+          <textarea id="repDesc" class="input" placeholder="Enter details"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeCreateReport()">Cancel</button>
+          <button class="btn btn-primary" onclick="submitReport()">Save Report</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal për info të officer-it -->
+    <div id="officerInfoModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Reporting Officer Info</h3>
+          <button class="modal-close" onclick="closeOfficerInfo()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label>Officer Name</label>
+          <input type="text" id="officerName" class="input" placeholder="Enter full name" />
+
+          <label style="margin-top: var(--spacing-lg)">Badge Number</label>
+          <input type="text" id="badgeNumber" class="input" placeholder="Enter badge number" />
+
+          <label style="margin-top: var(--spacing-lg)">Additional Notes</label>
+          <textarea id="officerNotes" class="input" placeholder="Optional notes"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeOfficerInfo()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveOfficerInfo()">Save Info</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaflet JS për hartat -->
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+
+    <script>
+      // Inicializimi i hartës me pikë demo
+      const map = L.map("map").setView([37.7749, -122.4194], 10);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap contributors",
+      }).addTo(map);
+
+      const mockIncidents = [
+        { lat: 37.7749, lng: -122.4194, severity: "Critical", title: "Major Accident" },
+        { lat: 37.7849, lng: -122.4294, severity: "High", title: "Traffic Hazard" },
+        { lat: 37.7649, lng: -122.4094, severity: "Medium", title: "Road Work" },
+        { lat: 37.7549, lng: -122.3994, severity: "Low", title: "Minor Issue" },
+        { lat: 37.7449, lng: -122.3894, severity: "Critical", title: "Emergency" },
+      ];
+
+      // Colors by severity
+      const severityColors = {
+        Critical: "#dc3545",
+        High: "#fd7e14",
+        Medium: "#28a745",
+        Low: "#6c757d",
+      };
+
+      // Place markers on the map
+      mockIncidents.forEach((incident) => {
+        const color = severityColors[incident.severity];
+        L.circleMarker([incident.lat, incident.lng], {
+          color: color,
+          fillColor: color,
+          fillOpacity: 0.8,
+          radius: 8,
+        }).addTo(map)
+          .bindPopup(`<strong>${incident.title}</strong><br>Severity: ${incident.severity}`);
+      });
+    </script>
+
+    <script src="js/jsDashboard.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Dropdown për profil
+        const profileIcon = document.querySelector(".icon-wrapper i");
+        const profileDropdown = document.getElementById("profileDropdown");
+
+        if (profileIcon && profileDropdown) {
+          profileIcon.parentElement.addEventListener("click", function (e) {
+            e.stopPropagation();
+            profileDropdown.classList.toggle("show");
+          });
+
+          document.addEventListener("click", function () {
+            profileDropdown.classList.remove("show");
+          });
+        }
+
+        // Logout
+        const logoutLink = document.querySelector("[data-logout]");
+        if (logoutLink) {
+          logoutLink.addEventListener("click", function (e) {
+            e.preventDefault();
+            if (typeof logout === "function") {
+              logout();
+            }
+          });
+        }
+
+        // Klikimi jashtë modaleve mbyll modale
+        const modals = ["createReportModal", "officerInfoModal"];
+        modals.forEach((modalId) => {
+          const modal = document.getElementById(modalId);
+          if (modal) {
+            modal.addEventListener("click", function (e) {
+              if (e.target === this) {
+                this.classList.add("hidden");
+              }
+            });
+          }
+        });
+      });
+
+      // Functions for modals
+      function openCreate() { document.getElementById("createReportModal").classList.remove("hidden"); }
+      function closeCreateReport() { document.getElementById("createReportModal").classList.add("hidden"); }
+      function openOfficerInfo() { document.getElementById("officerInfoModal").classList.remove("hidden"); }
+      function closeOfficerInfo() { document.getElementById("officerInfoModal").classList.add("hidden"); }
+    </script>
+  </body>
+</html>

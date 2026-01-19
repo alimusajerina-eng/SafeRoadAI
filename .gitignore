@@ -1,0 +1,45 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# dotenv
+.env
+.env.*
+
+# Logs
+logs
+*.log
+pids
+*.pid
+*.seed
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# build
+dist/
+build/
+
+# coverage
+coverage/
+
+# MongoDB
+dump/
+
+# Misc
+*.tgz
+*.zip
+
+# OneDrive/Windows sync artifacts
+~$*
+
+# Ignore local database files
+*.sqlite

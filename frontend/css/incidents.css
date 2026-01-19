@@ -1,0 +1,255 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f3f3;
+  min-height: 100vh;
+  display: flex;
+}
+
+.sidebar {
+  width: 250px;
+  min-height: 100vh;
+  background: #1e1e2f;
+  color: white;
+  padding: 25px 20px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+}
+
+.sidebar h2,
+.sidebar .logo {
+  margin-bottom: 35px;
+  font-size: 24px;
+  font-family: inherit;
+}
+
+.sidebar a {
+  list-style: none;
+  text-decoration: none;
+  color: white;
+  margin-bottom: 12px;
+  font-size: 18px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  display: block;
+  transition: 0.2s;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.sidebar a.active,
+.sidebar a:hover {
+  background: #2e2e42;
+}
+
+.content {
+  flex: 1;
+  margin-left: 250px;
+  padding: 20px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  padding: 15px 20px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  font-family: inherit;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Icons */
+.icon-wrapper {
+  position: relative;
+}
+
+.icon-wrapper i {
+  font-size: 28px;
+  cursor: pointer;
+  color: #444;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 45px;
+  right: 0;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  display: none;
+  flex-direction: column;
+  min-width: 140px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  padding: 14px 0;
+  z-index: 1000;
+  font-family: inherit;
+}
+
+.dropdown a,
+.dropdown p {
+  padding: 10px 15px;
+  font-size: 15px;
+  color: #333;
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.dropdown a:hover {
+  background: #f3f3f3;
+}
+
+.top-bar {
+  margin: 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-family: inherit;
+}
+
+.top-bar input,
+.top-bar select {
+  padding: 10px 14px;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s ease;
+  font-family: inherit;
+}
+
+.top-bar input:focus,
+.top-bar select:focus {
+  border-color: #0066ff;
+  box-shadow: 0 0 5px rgba(0, 102, 255, 0.3);
+}
+
+.top-bar input {
+  flex: 1;
+}
+.top-bar select {
+  width: 180px;
+  cursor: pointer;
+}
+
+#incidentList {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: inherit;
+}
+
+.incident-card {
+  display: flex;
+  gap: 20px;
+  border: 1px solid #ddd;
+  padding: 20px;
+  border-radius: 10px;
+  background-color: #fff;
+  width: 100%;
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: 0.2s;
+  font-family: inherit;
+}
+
+.incident-card:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.incident-image {
+  flex-shrink: 0;
+  width: 180px;
+  height: 120px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.incident-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.incident-info {
+  flex: 1;
+  font-family: inherit;
+}
+
+.incident-info h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+}
+
+.sev {
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+  font-family: inherit;
+}
+
+.sev.high {
+  background: #d00;
+}
+.sev.medium {
+  background: #e89500;
+}
+.sev.low {
+  background: #4caf50;
+}
+
+.ai {
+  font-size: 14px;
+  color: #555;
+  font-family: inherit;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.buttons button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.buttons .view-btn {
+  background-color: #0066ff;
+  color: white;
+}
+
+.buttons .view-btn:hover {
+  background-color: #0051cc;
+}
+
+.buttons .ack-btn {
+  background-color: #4caf50;
+  color: white;
+}
+
+.buttons .ack-btn:hover {
+  background-color: #3e8e41;
+}

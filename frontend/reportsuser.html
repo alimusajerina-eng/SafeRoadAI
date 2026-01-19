@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- ================= META & TITLE ================= -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Submit Report - SafeRoad AI</title>
+
+    <!-- ================= STYLES ================= -->
+    <!-- Leaflet map styles -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <!-- Project design system & layout -->
+    <link rel="stylesheet" href="css/design-system.css" />
+    <link rel="stylesheet" href="css/app-layout.css" />
+    <link rel="stylesheet" href="css/content-unified.css" />
+    <link rel="stylesheet" href="css/pages-unified.css" />
+    <link rel="stylesheet" href="css/notification.css" />
+
+    <!-- Font Awesome icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+
+  <body>
+    <!-- ================= APP WRAPPER ================= -->
+    <div class="app">
+
+      <!-- ================= SIDEBAR ================= -->
+      <aside class="sidebar">
+        <div class="brand">
+          <i class="fas fa-road"></i> SafeRoad AI
+        </div>
+
+        <!-- Navigation links -->
+        <nav class="nav">
+          <a href="dashboardUser.html">
+            <i class="fas fa-home"></i> Dashboard
+          </a>
+          <a href="incidentsUser.html">
+            <i class="fas fa-exclamation-circle"></i> Incidents
+          </a>
+          <a href="reportsUser.html" class="active">
+            <i class="fas fa-file-alt"></i> Reports
+          </a>
+          <a href="settingsUser.html">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+        </nav>
+      </aside>
+
+      <!-- ================= MAIN CONTENT ================= -->
+      <main class="main">
+
+        <!-- ================= TOP BAR ================= -->
+        <div class="topbar">
+          <h1>Report Incident</h1>
+
+          <div class="topbar-right">
+
+            <!-- ===== Notifications ===== -->
+            <div class="notification-wrapper">
+              <button class="icon-btn" id="notificationBtn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">2</span>
+              </button>
+
+              <!-- Notification dropdown -->
+              <div class="notification-dropdown" id="notificationDropdown">
+                <div class="notification-header">
+                  <h4>Notifications</h4>
+                  <button class="mark-all-read" id="markAllRead">
+                    Mark all as read
+                  </button>
+                </div>
+
+                <!-- Notifications injected via JS -->
+                <div class="notification-list" id="notificationList"></div>
+              </div>
+            </div>
+
+            <!-- ===== Profile dropdown ===== -->
+            <div class="icon-wrapper">
+              <i class="fas fa-user-circle"></i>
+
+              <div class="dropdown-menu" id="profileDropdown">
+                <div class="dropdown-title">Account</div>
+                <a href="settingsUser.html">My Account</a>
+                <a href="#" data-logout>Log Out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= PAGE HEADER ================= -->
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2>Submit a New Report</h2>
+            <p>
+              Help SafeRoad AI improve road safety by reporting incidents in your
+              area
+            </p>
+          </div>
+        </div>
+
+        <!-- ================= TWO COLUMN LAYOUT ================= -->
+        <div class="two-col">
+
+          <!-- ================= REPORT FORM ================= -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Incident Details</h3>
+            </div>
+
+            <div class="panel-body">
+              <form id="reportForm">
+
+                <!-- Incident type & severity -->
+                <div class="form-row">
+                  <div>
+                    <label class="form-label">Incident Type *</label>
+                    <select class="input" required>
+                      <option value="">Select incident type...</option>
+                      <option value="pothole">Pothole</option>
+                      <option value="accident">Traffic Accident</option>
+                      <option value="flooding">Road Flooding</option>
+                      <option value="debris">Debris/Obstruction</option>
+                      <option value="hazard">Other Hazard</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="form-label">Severity Level *</label>
+                    <select class="input" required>
+                      <option value="">Select severity...</option>
+                      <option value="low">Low</option>
+                      <option value="medium">Medium</option>
+                      <option value="high">High</option>
+                      <option value="critical">Critical</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Location -->
+                <div>
+                  <label class="form-label">Location *</label>
+                  <input
+                    type="text"
+                    class="input"
+                    placeholder="Street or intersection"
+                    required
+                  />
+                </div>
+
+                <!-- Coordinates -->
+                <div class="form-row">
+                  <input
+                    type="number"
+                    class="input"
+                    placeholder="Latitude"
+                  />
+                  <input
+                    type="number"
+                    class="input"
+                    placeholder="Longitude"
+                  />
+                </div>
+
+                <!-- Description -->
+                <div>
+                  <label class="form-label">Description *</label>
+                  <textarea
+                    class="input"
+                    rows="5"
+                    required
+                  ></textarea>
+                </div>
+
+                <!-- Photo upload -->
+                <div>
+                  <label class="form-label">Upload Photo</label>
+                  <input type="file" class="input" accept="image/*" />
+                </div>
+
+                <!-- Submit buttons -->
+                <div style="margin-top: 2rem;">
+                  <button class="btn btn-primary" type="submit">
+                    Submit Report
+                  </button>
+                  <button class="btn btn-secondary" type="reset">
+                    Clear Form
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- ================= SIDE INFO ================= -->
+          <div>
+
+            <!-- Reporting tips -->
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Reporting Tips</h3>
+              </div>
+              <div class="panel-body">
+                <ul>
+                  <li>Be specific with location</li>
+                  <li>Photos help AI verification</li>
+                  <li>Multiple reports increase accuracy</li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ================= JS FILES ================= -->
+    <script src="js/user-notifications.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/reportUser.js"></script>
+
+    <!-- ================= INLINE JS ================= -->
+    <script>
+      // Redirect if user is not authenticated
+      if (!isAuthenticated()) {
+        window.location.href = "/signin.html";
+      }
+
+      // UI interactions
+      document.addEventListener("DOMContentLoaded", function () {
+
+        // Profile dropdown toggle
+        document.querySelectorAll(".icon-wrapper").forEach(wrapper => {
+          wrapper.addEventListener("click", e => {
+            e.stopPropagation();
+            wrapper.querySelector(".dropdown-menu")?.classList.toggle("show");
+          });
+        });
+
+        // Close dropdowns on outside click
+        document.addEventListener("click", () => {
+          document.querySelectorAll(".dropdown-menu").forEach(d =>
+            d.classList.remove("show")
+          );
+        });
+
+        // Logout handler
+        const logoutLink = document.querySelector("[data-logout]");
+        if (logoutLink) {
+          logoutLink.onclick = e => {
+            e.preventDefault();
+            logout();
+          };
+        }
+
+        // Report submit handler
+        document.getElementById("reportForm").onsubmit = function (e) {
+          e.preventDefault();
+          alert("Report submitted successfully!");
+          this.reset();
+        };
+      });
+    </script>
+  </body>
+</html>

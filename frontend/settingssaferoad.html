@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- ================= META INFO ================= -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Page title -->
+    <title>Settings - SafeRoad AI</title>
+
+    <!-- Font Awesome icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Global design & layout styles -->
+    <link rel="stylesheet" href="css/design-system.css" />
+    <link rel="stylesheet" href="css/app-layout.css" />
+    <link rel="stylesheet" href="css/content-unified.css" />
+    <link rel="stylesheet" href="css/pages-unified.css" />
+  </head>
+
+  <body>
+    <!-- ================= APP CONTAINER ================= -->
+    <div class="app">
+
+      <!-- ================= SIDEBAR ================= -->
+      <aside class="sidebar">
+        <!-- Brand / Logo -->
+        <div class="brand">
+          <i class="fas fa-shield-alt"></i> SafeRoad AI
+        </div>
+
+        <!-- Navigation menu -->
+        <nav class="nav">
+          <a href="dashboard.html">
+            <i class="fas fa-home"></i> Dashboard
+          </a>
+          <a href="map.html">
+            <i class="fas fa-map"></i> Map
+          </a>
+          <a href="incidents.html">
+            <i class="fas fa-exclamation-circle"></i> Incidents
+          </a>
+          <a href="units.html">
+            <i class="fas fa-truck"></i> Units
+          </a>
+          <a href="notifications.html">
+            <i class="fas fa-bell"></i> Notifications
+          </a>
+          <!-- Active page -->
+          <a href="settingssaferoad.html" class="active">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+        </nav>
+      </aside>
+
+      <!-- ================= MAIN CONTENT ================= -->
+      <main class="main">
+
+        <!-- ================= TOP BAR ================= -->
+        <div class="topbar">
+          <h1>Settings</h1>
+
+          <div class="topbar-right">
+            <!-- Notification icon -->
+            <button class="icon-btn">
+              <i class="fas fa-bell"></i>
+              <span class="notification-badge">3</span>
+            </button>
+
+            <!-- Profile dropdown -->
+            <div class="icon-wrapper">
+              <i class="fas fa-user-circle"></i>
+              <div class="dropdown-menu" id="profileDropdown">
+                <div class="dropdown-title">Account</div>
+                <a href="#" data-logout>Log Out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= SETTINGS TABS ================= -->
+        <div class="settings-tabs" style="margin-bottom: var(--spacing-2xl)">
+          <!-- Each button switches a settings section -->
+          <button class="settings-tab active" data-tab="security">
+            <i class="fas fa-shield-alt"></i> Security
+          </button>
+          <button class="settings-tab" data-tab="users">
+            <i class="fas fa-users"></i> Users
+          </button>
+          <button class="settings-tab" data-tab="general">
+            <i class="fas fa-cog"></i> General
+          </button>
+          <button class="settings-tab" data-tab="logs">
+            <i class="fas fa-history"></i> Activity Logs
+          </button>
+        </div>
+
+        <!-- ================= SECURITY SECTION ================= -->
+        <div class="settings-section active" data-section="security">
+
+          <!-- Authorized users -->
+          <div class="settings-group">
+            <h3><i class="fas fa-lock"></i> Authorized Personnel</h3>
+
+            <!-- Action buttons -->
+            <div style="display:flex; gap:var(--spacing-lg); flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="addUserBtn">
+                <i class="fas fa-plus"></i> Add User
+              </button>
+              <button class="btn btn-secondary btn-sm">
+                <i class="fas fa-download"></i> Export List
+              </button>
+            </div>
+
+            <!-- User list -->
+            <div class="user-list">
+              <div class="user-row" data-user-id="user-1234" data-user-name="Officer J. Smith" data-user-email="j.smith@police.gov" data-user-role="admin" data-user-status="active">
+                <div class="user-meta">
+                  <div class="avatar">JS</div>
+                  <div class="user-info">
+                    <div class="name">Officer J. Smith</div>
+                    <div class="badge">#1234 • j.smith@police.gov</div>
+                  </div>
+                </div>
+
+                <!-- Role & status -->
+                <div class="chips">
+                  <div class="chip">Admin</div>
+                  <div class="status">Active</div>
+                </div>
+
+                <!-- Actions -->
+                <div class="right-actions">
+                  <small class="text-muted">5 min ago</small>
+                  <button class="btn btn-tertiary btn-sm edit-user" title="Edit">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Role permissions -->
+          <div class="settings-group">
+            <h3><i class="fas fa-user-shield"></i> Role Permissions</h3>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:var(--spacing-lg);">
+              <div class="card">
+                <h4>Admin</h4>
+                <div>
+                  <div class="badge badge-primary">Manage Users</div>
+                  <div class="badge badge-primary">Manage Settings</div>
+
+            <!-- Edit User Modal -->
+            <div id="editUserModal" class="modal-backdrop hidden">
+              <div class="modal">
+                <div class="modal-header">
+                  <h3>Edit User</h3>
+                  <button class="modal-close" onclick="closeEditUserModal()"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                  <form id="editUserForm">
+                    <input type="hidden" id="editUserId" />
+                    <label>Full name</label>
+                    <input id="editUserName" class="input" />
+                    <label style="margin-top:var(--spacing-md)">Email</label>
+                    <input id="editUserEmail" class="input" type="email" />
+                    <label style="margin-top:var(--spacing-md)">Role</label>
+                    <select id="editUserRole" class="input">
+                      <option value="admin">Admin</option>
+                      <option value="officer">Field Officer</option>
+                      <option value="viewer">Viewer</option>
+                    </select>
+                    <label style="margin-top:var(--spacing-md)">Status</label>
+                    <select id="editUserStatus" class="input">
+                      <option value="active">Active</option>
+                      <option value="inactive">Inactive</option>
+                    </select>
+                  </form>
+                </div>
+                <div class="modal-footer">
+                  <button class="btn btn-secondary" onclick="closeEditUserModal()">Cancel</button>
+                  <button id="saveUserBtn" class="btn btn-primary">Save</button>
+                </div>
+              </div>
+            </div>
+                  <div class="badge badge-primary">View Logs</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h4>Field Officer</h4>
+                <div>
+                  <div class="badge badge-info">View Incidents</div>
+                  <div class="badge badge-info">Update Status</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= GENERAL SETTINGS ================= -->
+        <div class="settings-section" data-section="general">
+          <div class="settings-group">
+            <h3><i class="fas fa-cog"></i> General Settings</h3>
+
+            <!-- Organization name -->
+            <div class="settings-item">
+              <div class="settings-label">
+                <strong>Organization Name</strong>
+                <small>Your organization's official name</small>
+              </div>
+              <input type="text" value="SafeRoad AI" class="input" />
+            </div>
+
+            <!-- Email notifications toggle -->
+            <div class="settings-item">
+              <div class="settings-label">
+                <strong>Email Notifications</strong>
+                <small>Receive alerts via email</small>
+              </div>
+              <label style="display:flex; gap:var(--spacing-md);">
+                <input type="checkbox" checked />
+                <span>Enabled</span>
+              </label>
+            </div>
+
+            <!-- Alert threshold -->
+            <div class="settings-item">
+              <div class="settings-label">
+                <strong>Alert Threshold (minutes)</strong>
+                <small>Response time alert limit</small>
+              </div>
+              <input type="number" value="10" class="input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= USERS SECTION ================= -->
+        <div class="settings-section" data-section="users">
+          <div class="settings-group">
+            <h3><i class="fas fa-users"></i> User Management</h3>
+
+            <table class="units-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-user-id="user-1234" data-user-name="Officer J. Smith" data-user-email="j.smith@police.gov" data-user-role="admin" data-user-status="active">
+                  <td>Officer J. Smith</td>
+                  <td>j.smith@police.gov</td>
+                  <td><div class="chip">Admin</div></td>
+                  <td><div class="unit-status available">Active</div></td>
+                  <td><button class="btn btn-tertiary btn-sm edit-user">Edit</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ================= ACTIVITY LOGS ================= -->
+        <div class="settings-section" data-section="logs">
+          <div class="settings-group">
+            <h3><i class="fas fa-history"></i> Activity Log</h3>
+
+            <p class="text-muted">
+              Recent system activity and user actions are logged here.
+            </p>
+
+            <table class="units-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>User</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2026-01-12 10:45 AM</td>
+                  <td>Officer J. Smith</td>
+                  <td>Login</td>
+                  <td>Successful authentication</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script src="js/api.js"></script>
+    <script>
+      // Toggle profile dropdown
+      document.querySelectorAll(".icon-wrapper").forEach(wrapper => {
+        wrapper.addEventListener("click", e => {
+          e.stopPropagation();
+          wrapper.querySelector(".dropdown-menu")?.classList.toggle("show");
+        });
+      });
+
+      // Close dropdowns on outside click
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".dropdown-menu").forEach(d =>
+          d.classList.remove("show")
+        );
+      });
+
+      // Switch between settings tabs
+      document.querySelectorAll(".settings-tab").forEach(tab => {
+        tab.addEventListener("click", function () {
+          const tabName = this.dataset.tab;
+
+          document.querySelectorAll(".settings-tab").forEach(t => t.classList.remove("active"));
+          document.querySelectorAll(".settings-section").forEach(s => s.classList.remove("active"));
+
+          this.classList.add("active");
+          document.querySelector(`[data-section="${tabName}"]`).classList.add("active");
+        });
+      });
+
+      // Logout handler
+      document.querySelector("[data-logout]")?.addEventListener("click", e => {
+        e.preventDefault();
+        if (typeof logout === "function") logout();
+      });
+
+      // Add user button (placeholder)
+      document.getElementById("addUserBtn")?.addEventListener("click", () => {
+        alert("Add User functionality would open a modal form here");
+      });
+
+      // Edit user buttons (Authorized Personnel and User Management)
+      function openEditUserModalFromRow(row) {
+        const id = row.dataset.userId;
+        const name = row.dataset.userName;
+        const email = row.dataset.userEmail;
+        const role = row.dataset.userRole || '';
+        const status = row.dataset.userStatus || 'active';
+
+        document.getElementById('editUserId').value = id;
+        document.getElementById('editUserName').value = name;
+        document.getElementById('editUserEmail').value = email;
+        document.getElementById('editUserRole').value = role;
+        document.getElementById('editUserStatus').value = status;
+
+        document.getElementById('editUserModal').classList.remove('hidden');
+      }
+
+      function closeEditUserModal() {
+        document.getElementById('editUserModal').classList.add('hidden');
+      }
+
+      // Attach handlers to current edit buttons
+      document.querySelectorAll('.edit-user').forEach(btn => {
+        btn.addEventListener('click', function (e) {
+          const row = this.closest('[data-user-id]');
+          if (row) openEditUserModalFromRow(row);
+        });
+      });
+
+      // Save handler: attempts to call PUT /api/users/:id, falls back to UI-only update if endpoint missing
+      document.getElementById('saveUserBtn')?.addEventListener('click', async (e) => {
+        const id = document.getElementById('editUserId').value;
+        const name = document.getElementById('editUserName').value;
+        const email = document.getElementById('editUserEmail').value;
+        const role = document.getElementById('editUserRole').value;
+        const status = document.getElementById('editUserStatus').value;
+
+        // Try API update
+        try {
+          const resp = await apiRequest(`/api/users/${id}`, {
+            method: 'PUT',
+            body: { name, email, role, status }
+          });
+
+          showToast('User updated', 'success');
+
+          // Update UI row if present
+          const row = document.querySelector(`[data-user-id="${id}"]`);
+          if (row) {
+            row.dataset.userName = name;
+            row.dataset.userEmail = email;
+            row.dataset.userRole = role;
+            row.dataset.userStatus = status;
+
+            // Update visible cells if table row
+            const cells = row.tagName.toLowerCase() === 'tr' ? row.cells : null;
+            if (cells) {
+              cells[0].textContent = name;
+              cells[1].textContent = email;
+              cells[2].innerHTML = `<div class="chip">${role.charAt(0).toUpperCase() + role.slice(1)}</div>`;
+              cells[3].innerHTML = `<div class="unit-status ${status === 'active' ? 'available' : 'unavailable'}">${status.charAt(0).toUpperCase() + status.slice(1)}</div>`;
+            }
+          }
+
+          // If Authorized Personnel card row exists, update name/email display
+          const cardRow = document.querySelector(`.user-row[data-user-id="${id}"]`);
+          if (cardRow) {
+            const nameEl = cardRow.querySelector('.name');
+            const badgeEl = cardRow.querySelector('.badge');
+            if (nameEl) nameEl.textContent = name;
+            if (badgeEl) badgeEl.textContent = `#${id.replace(/[^0-9]/g, '')} • ${email}`;
+          }
+
+          closeEditUserModal();
+        } catch (err) {
+          showToast('Update failed: ' + err.message, 'error');
+          // Fallback: update UI only
+          const row = document.querySelector(`[data-user-id="${id}"]`);
+          if (row) {
+            row.dataset.userName = name;
+            row.dataset.userEmail = email;
+            row.dataset.userRole = role;
+            row.dataset.userStatus = status;
+          }
+          closeEditUserModal();
+        }
+      });
+    </script>
+  </body>
+</html>

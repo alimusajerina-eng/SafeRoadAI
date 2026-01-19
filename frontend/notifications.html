@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Meta bazë për encoding dhe responsive layout -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Titulli i faqes -->
+    <title>Notifications - SafeRoad AI</title>
+
+    <!-- Font Awesome për ikona -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- CSS bazë të sistemit -->
+    <link rel="stylesheet" href="css/design-system.css" />
+    <link rel="stylesheet" href="css/app-layout.css" />
+    <link rel="stylesheet" href="css/content-unified.css" />
+    <link rel="stylesheet" href="css/pages-unified.css" />
+
+    <!-- CSS specifik për njoftimet -->
+    <link rel="stylesheet" href="css/notifications.css" />
+  </head>
+
+  <body>
+    <!-- Wrapper kryesor i aplikacionit -->
+    <div class="app">
+
+      <!-- ================= SIDEBAR ================= -->
+      <aside class="sidebar">
+        <!-- Logo / Brand -->
+        <div class="brand">
+          <i class="fas fa-shield-alt"></i> SafeRoad AI
+        </div>
+
+        <!-- Navigimi kryesor -->
+        <nav class="nav">
+          <a href="dashboard.html">
+            <i class="fas fa-home"></i> Dashboard
+          </a>
+
+          <a href="map.html">
+            <i class="fas fa-map"></i> Map
+          </a>
+
+          <a href="incidents.html">
+            <i class="fas fa-exclamation-circle"></i> Incidents
+          </a>
+
+          <a href="units.html">
+            <i class="fas fa-truck"></i> Units
+          </a>
+
+          <!-- Faqja aktive -->
+          <a href="notifications.html" class="active">
+            <i class="fas fa-bell"></i> Notifications
+          </a>
+
+          <a href="settingssaferoad.html">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+        </nav>
+      </aside>
+
+      <!-- ================= MAIN CONTENT ================= -->
+      <main class="main">
+
+        <!-- ========== TOPBAR ========== -->
+        <div class="topbar">
+          <h1>Notifications Hub</h1>
+
+          <div class="topbar-right">
+            <!-- Ikona e njoftimeve -->
+            <button class="icon-btn">
+              <i class="fas fa-bell"></i>
+              <span class="notification-badge">3</span>
+            </button>
+
+            <!-- Profili i përdoruesit -->
+            <div class="icon-wrapper">
+              <i class="fas fa-user-circle"></i>
+
+              <!-- Dropdown menu -->
+              <div class="dropdown-menu" id="profileDropdown">
+                <div class="dropdown-title">Account</div>
+                <a href="#" data-logout>Log Out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== PAGE HEADER ========== -->
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 style="margin-bottom: 0.5rem">Priority Alerts</h2>
+            <p class="subtitle">
+              2 urgent notices need immediate response
+            </p>
+          </div>
+
+          <!-- Buton për shënimin e të gjitha njoftimeve si të lexuara -->
+          <button class="btn btn-secondary" id="markAllBtn">
+            <i class="fas fa-check-double"></i> Mark All as Read
+          </button>
+        </div>
+
+        <!-- ========== FILTER TABS ========== -->
+        <div class="card" style="margin-bottom: var(--spacing-xl)">
+          <div class="tabs">
+            <div class="tab active" data-filter="all">
+              All (6)
+            </div>
+            <div class="tab" data-filter="unread">
+              Unread (3)
+            </div>
+            <div class="tab" data-filter="priority">
+              Priority (3)
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== LISTA E NJOFTIMEVE ========== -->
+        <div id="notifications-list">
+          <!-- Njoftimet shtohen dinamikisht nga notifications.js -->
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <!-- API helper (auth, fetch, logout, etj.) -->
+    <script src="js/api.js"></script>
+
+    <!-- Logjika e njoftimeve -->
+    <script src="js/notifications.js"></script>
+
+    <script>
+      /* =========================================
+         DROPDOWN I PROFILIT
+      ========================================= */
+
+      // Hap/mbyll dropdown kur klikohet ikona e user-it
+      document.querySelectorAll(".icon-wrapper").forEach((wrapper) => {
+        wrapper.addEventListener("click", (e) => {
+          e.stopPropagation(); // ndalon klikimin global
+          const dropdown = wrapper.querySelector(".dropdown-menu");
+          dropdown?.classList.toggle("show");
+        });
+      });
+
+      // Mbyll dropdown në klik jashtë
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".dropdown-menu").forEach((dropdown) => {
+          dropdown.classList.remove("show");
+        });
+      });
+
+      /* =========================================
+         LOGOUT
+      ========================================= */
+
+      document
+        .querySelector("[data-logout]")
+        ?.addEventListener("click", (e) => {
+          e.preventDefault();
+
+          // Thërret funksionin logout nëse ekziston
+          if (typeof logout === "function") {
+            logout();
+          }
+        });
+    </script>
+  </body>
+</html>
